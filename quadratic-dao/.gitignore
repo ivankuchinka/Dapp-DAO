@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Hardhat compiled output
+artifacts/
+cache/
+
+# Environment variables — NEVER commit your private key
+.env
+
+# Accidental folder from unzipping
+{contracts,test,scripts,frontend}/
+
+# OS files
+.DS_Store
+Thumbs.db
