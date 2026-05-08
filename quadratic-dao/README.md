@@ -4,7 +4,7 @@ A shared ETH treasury controlled entirely by its members. No single person can s
 Members deposit ETH, receive soulbound voting tokens, create spending proposals, vote on them —
 and after a timelock delay the money moves automatically.
 
-**Live demo:** _[add Vercel URL after deployment]_
+**Live demo:** https://frontend-oyb2pyx7a-ivanku4inkatop-1030s-projects.vercel.app
 
 ---
 
@@ -58,9 +58,9 @@ CREATED → [voting period 3 days] → DEFEATED  (forVotes ≤ againstVotes or q
 
 | Contract | Network | Address | Verified |
 |---|---|---|---|
-| Treasury | Sepolia | `TODO` | [Etherscan]() |
-| GovernanceToken | Sepolia | `TODO` | [Etherscan]() |
-| Governance | Sepolia | `TODO` | [Etherscan]() |
+| Treasury | Sepolia | `0x4deE65ef6336dBe5bbc991745703729174D0b71f` | [Etherscan](https://sepolia.etherscan.io/address/0x4deE65ef6336dBe5bbc991745703729174D0b71f#code) |
+| GovernanceToken | Sepolia | `0x9E4fEd7762a1F8DF361716616bB84D3d4957D897` | [Etherscan](https://sepolia.etherscan.io/address/0x9E4fEd7762a1F8DF361716616bB84D3d4957D897#code) |
+| Governance | Sepolia | `0x257C3BB4795a269Fc6930F736175Ab25c294bccE` | [Etherscan](https://sepolia.etherscan.io/address/0x257C3BB4795a269Fc6930F736175Ab25c294bccE#code) |
 
 _Update this table after deploying with `npm run deploy:sepolia`._
 

@@ -105,6 +105,20 @@ describe("Treasury", function () {
     await expect(treasury.connect(alice).release(recipient.address, 1n))
       .to.be.revertedWithCustomError(treasury, "OnlyGovernance");
   });
+
+  it("returns correct treasury balance", async function () {
+    const { treasury, alice, bob } = await deployAll();
+    expect(await treasury.balance()).to.equal(0n);
+
+    await treasury.connect(alice).deposit({ value: ETH_PER_TOKEN * 10n });
+    expect(await treasury.balance()).to.equal(ETH_PER_TOKEN * 10n);
+
+    await treasury.connect(bob).deposit({ value: ETH_PER_TOKEN * 5n });
+    expect(await treasury.balance()).to.equal(ETH_PER_TOKEN * 15n);
+
+    await treasury.connect(alice).withdraw(5n);
+    expect(await treasury.balance()).to.equal(ETH_PER_TOKEN * 10n);
+  });
 });
 
 // ─── Governance — voting power ────────────────────────────────────────────────
@@ -331,5 +345,58 @@ describe("Governance – full lifecycle (propose → vote → queue → execute)
     expect(forVotes).to.equal(18n);    // 9 × sqrt(4)
     expect(againstVotes).to.equal(10n); // sqrt(100)
     expect(forVotes).to.be.gt(againstVotes); // coalition wins
+  });
+
+  it("returns Expired state when execution window passes", async function () {
+    const { governance, treasury, alice, recipient } = await deployAll();
+    await treasury.connect(alice).deposit({ value: ETH_PER_TOKEN * 9n });
+
+    const tx = await governance.connect(alice).propose(
+      recipient.address, ETH_PER_TOKEN, "Test expired state"
+    );
+    const receipt = await tx.wait();
+    const proposalId = receipt.logs.find(l => l.fragment?.name === "ProposalCreated").args.id;
+
+    await governance.connect(alice).vote(proposalId, true);
+    await time.increase(VOTING_PERIOD + 1);
+    await governance.queue(proposalId);
+    await time.increase(TIMELOCK_DELAY + EXECUTION_WINDOW + 1);
+
+    expect(await governance.state(proposalId)).to.equal(4); // Expired
+  });
+
+  it("returns Queued state when ready to execute", async function () {
+    const { governance, treasury, alice, recipient } = await deployAll();
+    await treasury.connect(alice).deposit({ value: ETH_PER_TOKEN * 9n });
+
+    const tx = await governance.connect(alice).propose(
+      recipient.address, ETH_PER_TOKEN, "Test queued state"
+    );
+    const receipt = await tx.wait();
+    const proposalId = receipt.logs.find(l => l.fragment?.name === "ProposalCreated").args.id;
+
+    await governance.connect(alice).vote(proposalId, true);
+    await time.increase(VOTING_PERIOD + 1);
+    await governance.queue(proposalId);
+    await time.increase(TIMELOCK_DELAY + 1);
+
+    expect(await governance.state(proposalId)).to.equal(2); // Queued (ready to execute)
+  });
+
+  it("checks hasVoted returns correct status", async function () {
+    const { governance, treasury, alice, bob, recipient } = await deployAll();
+    await treasury.connect(alice).deposit({ value: ETH_PER_TOKEN * 4n });
+    await treasury.connect(bob).deposit({ value: ETH_PER_TOKEN * 4n });
+
+    const tx = await governance.connect(alice).propose(
+      recipient.address, ETH_PER_TOKEN, "Test hasVoted"
+    );
+    const receipt = await tx.wait();
+    const proposalId = receipt.logs.find(l => l.fragment?.name === "ProposalCreated").args.id;
+
+    expect(await governance.hasVoted(proposalId, alice.address)).to.equal(false);
+    await governance.connect(alice).vote(proposalId, true);
+    expect(await governance.hasVoted(proposalId, alice.address)).to.equal(true);
+    expect(await governance.hasVoted(proposalId, bob.address)).to.equal(false);
   });
 });

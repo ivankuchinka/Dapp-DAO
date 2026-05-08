@@ -7,9 +7,9 @@ const CONFIG = {
     explorerUrl: "https://sepolia.etherscan.io",
   },
   contracts: {
-    treasury:   "0x0000000000000000000000000000000000000000", // TODO: replace after deploy
-    token:      "0x0000000000000000000000000000000000000000", // TODO: replace after deploy
-    governance: "0x0000000000000000000000000000000000000000", // TODO: replace after deploy
+    treasury:   "0x4deE65ef6336dBe5bbc991745703729174D0b71f",
+    token:      "0x9E4fEd7762a1F8DF361716616bB84D3d4957D897",
+    governance: "0x257C3BB4795a269Fc6930F736175Ab25c294bccE",
   },
 };
 

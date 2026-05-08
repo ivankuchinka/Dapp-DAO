@@ -286,8 +286,8 @@
     </div>
     <label>Recipient Address</label>
     <input id="propRecipient" type="text" placeholder="0x..." />
-    <label>ETH Amount (wei)</label>
-    <input id="propAmount" type="number" placeholder="1000000000000000 (= 0.001 ETH)" />
+    <label>ETH Amount</label>
+    <input id="propAmount" type="number" step="0.001" min="0.001" placeholder="0.01" />
     <label>Description</label>
     <textarea id="propDesc" placeholder="What is this funding for?"></textarea>
     <button class="btn btn-primary" onclick="doPropose()">Submit Proposal</button>
@@ -405,7 +405,11 @@ async function doDeposit() {
     toast(`Deposited ${eth} ETH ✓`, "success");
     await refreshStats();
   } catch (e) {
-    toast(e.reason || e.message || "Transaction failed", "error");
+    if (e.code === 4001 || e.code === "ACTION_REJECTED") {
+      toast("Transaction rejected", "error");
+    } else {
+      toast(e.reason || e.message || "Transaction failed", "error");
+    }
   }
 }
 
@@ -422,7 +426,11 @@ async function doWithdraw() {
     toast(`Withdrew ${amt * 0.001} ETH ✓`, "success");
     await refreshStats();
   } catch (e) {
-    toast(e.reason || e.message || "Withdraw failed", "error");
+    if (e.code === 4001 || e.code === "ACTION_REJECTED") {
+      toast("Transaction rejected", "error");
+    } else {
+      toast(e.reason || e.message || "Withdraw failed", "error");
+    }
   }
 }
 
@@ -430,16 +438,17 @@ async function doWithdraw() {
 async function doPropose() {
   if (!signer) { toast("Connect wallet first", "error"); return; }
   const recipient = document.getElementById("propRecipient").value.trim();
-  const amount    = document.getElementById("propAmount").value.trim();
+  const amountETH = document.getElementById("propAmount").value.trim();
   const desc      = document.getElementById("propDesc").value.trim();
   if (!ethers.isAddress(recipient)) { toast("Invalid recipient address", "error"); return; }
-  if (!amount || BigInt(amount) === 0n) { toast("Amount must be > 0", "error"); return; }
+  if (!amountETH || parseFloat(amountETH) <= 0) { toast("Amount must be > 0", "error"); return; }
   if (!desc) { toast("Description is required", "error"); return; }
   try {
+    const amountWei = ethers.parseEther(amountETH);
     toast("Confirm transaction in MetaMask…", "pending");
-    const tx = await governanceContract.propose(recipient, BigInt(amount), desc);
+    const tx = await governanceContract.propose(recipient, amountWei, desc);
     toast("Proposal submitting…", "pending");
-    const receipt = await tx.wait();
+    await tx.wait();
     toast("Proposal created ✓", "success");
     document.getElementById("propRecipient").value = "";
     document.getElementById("propAmount").value    = "";
@@ -447,7 +456,11 @@ async function doPropose() {
     await refreshStats();
     await loadProposals();
   } catch (e) {
-    toast(e.reason || e.message || "Proposal failed", "error");
+    if (e.code === 4001) {
+      toast("Transaction rejected", "error");
+    } else {
+      toast(e.reason || e.message || "Proposal failed", "error");
+    }
   }
 }
 
@@ -545,7 +558,13 @@ async function doVote(id, support) {
     await loadProposals();
     await refreshStats();
   } catch (e) {
-    toast(e.reason || e.message || "Vote failed", "error");
+    if (e.code === 4001) {
+      toast("Transaction rejected", "error");
+    } else if (e.code === "ACTION_REJECTED") {
+      toast("Transaction rejected", "error");
+    } else {
+      toast(e.reason || e.message || "Vote failed", "error");
+    }
   }
 }
 
@@ -558,7 +577,11 @@ async function doQueue(id) {
     toast("Proposal queued ✓", "success");
     await loadProposals();
   } catch (e) {
-    toast(e.reason || e.message || "Queue failed", "error");
+    if (e.code === 4001 || e.code === "ACTION_REJECTED") {
+      toast("Transaction rejected", "error");
+    } else {
+      toast(e.reason || e.message || "Queue failed", "error");
+    }
   }
 }
 
@@ -572,7 +595,11 @@ async function doExecute(id) {
     await loadProposals();
     await refreshStats();
   } catch (e) {
-    toast(e.reason || e.message || "Execution failed", "error");
+    if (e.code === 4001 || e.code === "ACTION_REJECTED") {
+      toast("Transaction rejected", "error");
+    } else {
+      toast(e.reason || e.message || "Execution failed", "error");
+    }
   }
 }
 

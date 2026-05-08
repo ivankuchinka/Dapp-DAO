@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <title>Code coverage report for contracts\Governance.sol</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../prettify.css" />
+    <link rel="stylesheet" href="../base.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+<body>
+<div class='wrapper'>
+  <div class='pad1'>
+    <h1>
+      <a href="../index.html">all files</a> / <a href="index.html">contracts/</a> Governance.sol
+    </h1>
+    <div class='clearfix'>
+      <div class='fl pad1y space-right2'>
+        <span class="strong">89.47% </span>
+        <span class="quiet">Statements</span>
+        <span class='fraction'>51/57</span>
+      </div>
+      <div class='fl pad1y space-right2'>
+        <span class="strong">74% </span>
+        <span class="quiet">Branches</span>
+        <span class='fraction'>37/50</span>
+      </div>
+      <div class='fl pad1y space-right2'>
+        <span class="strong">100% </span>
+        <span class="quiet">Functions</span>
+        <span class='fraction'>10/10</span>
+      </div>
+      <div class='fl pad1y space-right2'>
+        <span class="strong">100% </span>
+        <span class="quiet">Lines</span>
+        <span class='fraction'>65/65</span>
+      </div>
+    </div>
+  </div>
+  <div class='status-line high'></div>
+<pre><table class="coverage">
+<tr><td class="line-count quiet">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125
+126
+127
+128
+129
+130
+131
+132
+133
+134
+135
+136
+137
+138
+139
+140
+141
+142
+143
+144
+145
+146
+147
+148
+149
+150
+151
+152
+153
+154
+155
+156
+157
+158
+159
+160
+161
+162
+163
+164
+165
+166
+167
+168
+169
+170
+171
+172
+173
+174
+175
+176
+177
+178
+179
+180
+181
+182
+183
+184
+185
+186
+187
+188
+189
+190
+191
+192
+193
+194
+195
+196
+197
+198
+199
+200
+201
+202
+203
+204
+205
+206
+207
+208
+209
+210
+211
+212
+213
+214
+215
+216
+217
+218
+219
+220
+221
+222
+223
+224
+225
+226
+227
+228
+229
+230
+231
+232
+233
+234
+235
+236
+237
+238
+239
+240
+241
+242
+243
+244
+245
+246
+247
+248
+249
+250
+251
+252
+253
+254
+255
+256
+257
+258
+259</td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">32×</span>
+<span class="cline-any cline-yes">32×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">27×</span>
+<span class="cline-any cline-yes">26×</span>
+<span class="cline-any cline-yes">26×</span>
+<span class="cline-any cline-yes">26×</span>
+<span class="cline-any cline-yes">43×</span>
+<span class="cline-any cline-yes">43×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">26×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">23×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">16×</span>
+<span class="cline-any cline-yes">15×</span>
+<span class="cline-any cline-yes">14×</span>
+<span class="cline-any cline-yes">14×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">13×</span>
+<span class="cline-any cline-yes">13×</span>
+<span class="cline-any cline-yes">13×</span>
+<span class="cline-any cline-yes">13×</span>
+<span class="cline-any cline-yes">13×</span>
+<span class="cline-any cline-yes">13×</span>
+<span class="cline-any cline-yes">13×</span>
+<span class="cline-any cline-yes">13×</span>
+<span class="cline-any cline-yes">13×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">13×</span>
+<span class="cline-any cline-yes">13×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">24×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">24×</span>
+<span class="cline-any cline-yes">23×</span>
+<span class="cline-any cline-yes">23×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">22×</span>
+<span class="cline-any cline-yes">22×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">22×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">22×</span>
+<span class="cline-any cline-yes">19×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">22×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">6×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">6×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">6×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">6×</span>
+<span class="cline-any cline-yes">5×</span>
+<span class="cline-any cline-yes">5×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5×</span>
+<span class="cline-any cline-yes">5×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5×</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+&nbsp;
+import "./GovernanceToken.sol";
+import "./Treasury.sol";
+&nbsp;
+/**
+ * @title Governance
+ * @notice QuadraticDAO's governance engine.
+ *
+ * QUADRATIC VOTING MECHANIC
+ * ─────────────────────────
+ * A member's voting power = sqrt(tokenBalance).
+ * This means a whale with 100 tokens gets 10 votes, while
+ * 100 members with 1 token each contribute 100 votes total.
+ * Cost to dominate scales quadratically → wealth buys less power.
+ *
+ * PROPOSAL LIFECYCLE
+ * ──────────────────
+ * 1. Any token holder creates a proposal (ETH amount + recipient + description).
+ * 2. Voting is open for VOTING_PERIOD (3 days by default).
+ * 3. If FOR votes &gt; AGAINST votes AND total votes ≥ QUORUM_VOTES → proposal passes.
+ * 4. A TIMELOCK_DELAY (24 hours) must elapse before execution.
+ * 5. Anyone may execute a passed + timelocked proposal.
+ * 6. A EXECUTION_WINDOW (48 hours) exists; stale proposals expire.
+ */
+contract Governance {
+    GovernanceToken public immutable token;
+    Treasury public immutable treasury;
+&nbsp;
+    // ─── Configuration ────────────────────────────────────────────────────────
+    uint256 public constant VOTING_PERIOD   = 3 days;
+    uint256 public constant TIMELOCK_DELAY  = 1 days;
+    uint256 public constant EXECUTION_WINDOW = 2 days;
+    /// @notice Quorum: at least this many quadratic-vote-units must participate.
+    uint256 public constant QUORUM_VOTES    = 3; // intentionally low for testnet demos
+&nbsp;
+    // ─── Data structures ──────────────────────────────────────────────────────
+    enum ProposalState { Active, Defeated, Queued, Executed, Expired }
+&nbsp;
+    struct Proposal {
+        uint256 id;
+        address proposer;
+        address payable recipient;
+        uint256 amount;           // ETH in wei
+        string  description;
+        uint256 votingDeadline;   // timestamp after which voting closes
+        uint256 executionTime;    // earliest timestamp the proposal can be executed (set when queued)
+        uint256 forVotes;         // sum of sqrt(balance) of FOR voters
+        uint256 againstVotes;     // sum of sqrt(balance) of AGAINST voters
+        bool    executed;
+        bool    cancelled;
+        mapping(address =&gt; bool) hasVoted;
+    }
+&nbsp;
+    uint256 public proposalCount;
+    mapping(uint256 =&gt; Proposal) public proposals;
+&nbsp;
+    // ─── Events ───────────────────────────────────────────────────────────────
+    event ProposalCreated(
+        uint256 indexed id,
+        address indexed proposer,
+        address recipient,
+        uint256 amount,
+        string  description,
+        uint256 votingDeadline
+    );
+    event VoteCast(
+        uint256 indexed proposalId,
+        address indexed voter,
+        bool    support,
+        uint256 votingPower,
+        uint256 tokenBalance
+    );
+    event ProposalQueued(uint256 indexed id, uint256 executionTime);
+    event ProposalExecuted(uint256 indexed id);
+    event ProposalCancelled(uint256 indexed id);
+&nbsp;
+    // ─── Errors ───────────────────────────────────────────────────────────────
+    error NotTokenHolder();
+    error VotingClosed();
+    error AlreadyVoted();
+    error ProposalNotActive();
+    error NotQueued();
+    error TimelockNotExpired();
+    error ExecutionWindowPassed();
+    error AlreadyExecuted();
+    error VotingStillOpen();
+    error QuorumNotReached();
+    error ProposalDefeated();
+&nbsp;
+    // ─── Constructor ──────────────────────────────────────────────────────────
+    constructor(address _token, address payable _treasury) {
+        token    = GovernanceToken(_token);
+        treasury = Treasury(_treasury);
+    }
+&nbsp;
+    // ─── View helpers ─────────────────────────────────────────────────────────
+&nbsp;
+    /// @notice Integer square root (Babylonian method). Used for quadratic voting.
+    function sqrt(uint256 x) public pure returns (uint256) {
+        if (x == 0) return 0;
+        uint256 z = (x + 1) / 2;
+        uint256 y = x;
+        while (z &lt; y) {
+            y = z;
+            z = (x / z + z) / 2;
+        }
+        return y;
+    }
+&nbsp;
+    /// @notice Voting power of an address = sqrt(token balance).
+    function votingPower(address account) public view returns (uint256) {
+        return sqrt(token.balanceOf(account));
+    }
+&nbsp;
+    /// @notice Current state of a proposal.
+    function state(uint256 id) public view returns (ProposalState) {
+        Proposal storage p = proposals[id];
+        <span class="missing-if-branch" title="if path not taken" >I</span>if (p.executed)   <span class="cstat-no" title="statement not covered" >return ProposalState.Executed;</span>
+        <span class="missing-if-branch" title="if path not taken" >I</span>if (p.cancelled)  <span class="cstat-no" title="statement not covered" >return ProposalState.Defeated;</span> // treat cancelled as defeated
+&nbsp;
+        <span class="missing-if-branch" title="if path not taken" >I</span>if (block.timestamp &lt;= p.votingDeadline) <span class="cstat-no" title="statement not covered" >return ProposalState.Active;</span>
+&nbsp;
+        // Voting closed — evaluate result
+        bool passed = p.forVotes &gt; p.againstVotes &amp;&amp;
+                      (p.forVotes + p.againstVotes) &gt;= QUORUM_VOTES;
+&nbsp;
+        <span class="missing-if-branch" title="if path not taken" >I</span>if (!passed) <span class="cstat-no" title="statement not covered" >return ProposalState.Defeated;</span>
+&nbsp;
+        // Passed — check timelock / execution window
+        <span class="missing-if-branch" title="if path not taken" >I</span>if (p.executionTime == 0) <span class="cstat-no" title="statement not covered" >return ProposalState.Queued;</span> // not yet queued on-chain
+        <span class="missing-if-branch" title="if path not taken" >I</span>if (block.timestamp &lt; p.executionTime) <span class="cstat-no" title="statement not covered" >return ProposalState.Queued;</span>
+        if (block.timestamp &gt; p.executionTime + EXECUTION_WINDOW) return ProposalState.Expired;
+&nbsp;
+        return ProposalState.Queued; // ready to execute (executionTime &lt;= now &lt;= window end)
+    }
+&nbsp;
+    /// @notice Returns proposal voting data (avoids struct mapping limitation in public getter).
+    function getProposal(uint256 id) external view returns (
+        address proposer,
+        address recipient,
+        uint256 amount,
+        string memory description,
+        uint256 votingDeadline,
+        uint256 executionTime,
+        uint256 forVotes,
+        uint256 againstVotes,
+        bool    executed,
+        bool    cancelled
+    ) {
+        Proposal storage p = proposals[id];
+        return (
+            p.proposer, p.recipient, p.amount, p.description,
+            p.votingDeadline, p.executionTime, p.forVotes, p.againstVotes,
+            p.executed, p.cancelled
+        );
+    }
+&nbsp;
+    function hasVoted(uint256 proposalId, address voter) external view returns (bool) {
+        return proposals[proposalId].hasVoted[voter];
+    }
+&nbsp;
+    // ─── Core actions ─────────────────────────────────────────────────────────
+&nbsp;
+    /**
+     * @notice Create a spending proposal.
+     * @param recipient  Address that will receive the ETH.
+     * @param amount     Wei to send.
+     * @param description  Human-readable explanation (stored on-chain for transparency).
+     */
+    function propose(
+        address payable recipient,
+        uint256 amount,
+        string calldata description
+    ) external returns (uint256) {
+        if (token.balanceOf(msg.sender) == 0) revert NotTokenHolder();
+        require(amount &gt; 0, "Amount must be &gt; 0");
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(recipient != address(0), "Invalid recipient");
+        require(bytes(description).length &gt; 0, "Description required");
+&nbsp;
+        proposalCount++;
+        uint256 id = proposalCount;
+        Proposal storage p = proposals[id];
+        p.id             = id;
+        p.proposer       = msg.sender;
+        p.recipient      = recipient;
+        p.amount         = amount;
+        p.description    = description;
+        p.votingDeadline = block.timestamp + VOTING_PERIOD;
+&nbsp;
+        emit ProposalCreated(id, msg.sender, recipient, amount, description, p.votingDeadline);
+        return id;
+    }
+&nbsp;
+    /**
+     * @notice Cast a vote. Power = sqrt(your token balance).
+     * @param proposalId  Proposal to vote on.
+     * @param support     true = FOR, false = AGAINST.
+     */
+    function vote(uint256 proposalId, bool support) external {
+        Proposal storage p = proposals[proposalId];
+&nbsp;
+        if (block.timestamp &gt; p.votingDeadline) revert VotingClosed();
+        <span class="missing-if-branch" title="if path not taken" >I</span>if (p.votingDeadline == 0)               revert ProposalNotActive();
+        if (p.hasVoted[msg.sender])              revert AlreadyVoted();
+&nbsp;
+        uint256 power = votingPower(msg.sender);
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(power &gt; 0, "No voting power (deposit ETH first)");
+&nbsp;
+        p.hasVoted[msg.sender] = true;
+&nbsp;
+        if (support) {
+            p.forVotes += power;
+        } else {
+            p.againstVotes += power;
+        }
+&nbsp;
+        emit VoteCast(proposalId, msg.sender, support, power, token.balanceOf(msg.sender));
+    }
+&nbsp;
+    /**
+     * @notice Queue a passed proposal for execution after the timelock.
+     *         Anyone can call this once voting has closed and the proposal has passed.
+     */
+    function queue(uint256 proposalId) external {
+        Proposal storage p = proposals[proposalId];
+&nbsp;
+        <span class="missing-if-branch" title="if path not taken" >I</span>if (block.timestamp &lt;= p.votingDeadline) revert VotingStillOpen();
+&nbsp;
+        bool passed = p.forVotes &gt; p.againstVotes &amp;&amp;
+                      (p.forVotes + p.againstVotes) &gt;= QUORUM_VOTES;
+        if (!passed) revert ProposalDefeated();
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(!p.executed &amp;&amp; !p.cancelled, "Already finalised");
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(p.executionTime == 0, "Already queued");
+&nbsp;
+        p.executionTime = block.timestamp + TIMELOCK_DELAY;
+        emit ProposalQueued(proposalId, p.executionTime);
+    }
+&nbsp;
+    /**
+     * @notice Execute a queued proposal after the timelock has elapsed.
+     *         Anyone may call; the Treasury releases funds to the recipient.
+     */
+    function execute(uint256 proposalId) external {
+        Proposal storage p = proposals[proposalId];
+&nbsp;
+        if (p.executed)            revert AlreadyExecuted();
+        <span class="missing-if-branch" title="if path not taken" >I</span>if (p.executionTime == 0)  revert NotQueued();
+        if (block.timestamp &lt; p.executionTime) revert TimelockNotExpired();
+        if (block.timestamp &gt; p.executionTime + EXECUTION_WINDOW) revert ExecutionWindowPassed();
+&nbsp;
+        p.executed = true;
+        treasury.release(p.recipient, p.amount);
+&nbsp;
+        emit ProposalExecuted(proposalId);
+    }
+}
+&nbsp;</pre></td></tr>
+</table></pre>
+<div class='push'></div><!-- for sticky footer -->
+</div><!-- /wrapper -->
+<div class='footer quiet pad2 space-top1 center small'>
+  Code coverage
+  generated by <a href="http://istanbul-js.org/" target="_blank">istanbul</a> at Fri May 08 2026 23:00:53 GMT+0200 (за центральноєвропейським літнім часом)
+</div>
+</div>
+<script src="../prettify.js"></script>
+<script>
+window.onload = function () {
+        if (typeof prettyPrint === 'function') {
+            prettyPrint();
+        }
+};
+</script>
+<script src="../sorter.js"></script>
+</body>
+</html>
