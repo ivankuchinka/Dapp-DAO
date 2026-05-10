@@ -400,3 +400,148 @@ describe("Governance – full lifecycle (propose → vote → queue → execute)
     expect(await governance.hasVoted(proposalId, bob.address)).to.equal(false);
   });
 });
+
+// ─── Treasury – missing branch coverage ───────────────────────────────────────
+
+describe("Treasury – additional branch coverage", function () {
+  it("reverts on zero withdraw", async function () {
+    const { treasury } = await deployAll();
+    await expect(treasury.withdraw(0n))
+      .to.be.revertedWithCustomError(treasury, "ZeroWithdraw");
+  });
+
+  it("reverts when initialize called twice", async function () {
+    const { treasury, token } = await deployAll();
+    await expect(treasury.initialize(await token.getAddress()))
+      .to.be.revertedWith("Already initialized");
+  });
+
+  it("reverts when setGovernance called twice", async function () {
+    const { treasury, governance } = await deployAll();
+    await expect(treasury.setGovernance(await governance.getAddress()))
+      .to.be.revertedWith("Already set");
+  });
+
+  it("reverts when non-admin calls initialize", async function () {
+    const { alice } = await deployAll();
+    const Treasury = await ethers.getContractFactory("Treasury");
+    const fresh = await Treasury.deploy();
+    await expect(fresh.connect(alice).initialize(alice.address))
+      .to.be.revertedWith("OnlyAdmin");
+  });
+
+  it("reverts when non-admin calls setGovernance", async function () {
+    const { alice } = await deployAll();
+    const Treasury = await ethers.getContractFactory("Treasury");
+    const fresh = await Treasury.deploy();
+    await expect(fresh.connect(alice).setGovernance(alice.address))
+      .to.be.revertedWith("OnlyAdmin");
+  });
+});
+
+// ─── Governance – missing branch coverage ─────────────────────────────────────
+
+describe("Governance – additional branch coverage", function () {
+  it("rejects proposal with zero address recipient", async function () {
+    const { governance, treasury, alice } = await deployAll();
+    await treasury.connect(alice).deposit({ value: ETH_PER_TOKEN });
+    await expect(
+      governance.connect(alice).propose(ethers.ZeroAddress, 1n, "Bad recipient")
+    ).to.be.revertedWith("Invalid recipient");
+  });
+
+  it("state() returns Active while voting is open", async function () {
+    const { governance, treasury, alice, recipient } = await deployAll();
+    await treasury.connect(alice).deposit({ value: ETH_PER_TOKEN });
+    const tx = await governance.connect(alice).propose(recipient.address, 1n, "Active test");
+    const receipt = await tx.wait();
+    const id = receipt.logs.find(l => l.fragment?.name === "ProposalCreated").args.id;
+    expect(await governance.state(id)).to.equal(0); // Active
+  });
+
+  it("state() returns Defeated when quorum not met", async function () {
+    const { governance, treasury, alice, recipient } = await deployAll();
+    await treasury.connect(alice).deposit({ value: ETH_PER_TOKEN }); // 1 token → power 1
+    const tx = await governance.connect(alice).propose(recipient.address, 1n, "Quorum test");
+    const receipt = await tx.wait();
+    const id = receipt.logs.find(l => l.fragment?.name === "ProposalCreated").args.id;
+    await governance.connect(alice).vote(id, true); // 1 vote < QUORUM_VOTES(3)
+    await time.increase(VOTING_PERIOD + 1);
+    expect(await governance.state(id)).to.equal(1); // Defeated
+  });
+
+  it("state() returns Queued when passed but queue() not yet called", async function () {
+    const { governance, treasury, alice, recipient } = await deployAll();
+    await treasury.connect(alice).deposit({ value: ETH_PER_TOKEN * 9n }); // power 3
+    const tx = await governance.connect(alice).propose(recipient.address, 1n, "Pre-queue test");
+    const receipt = await tx.wait();
+    const id = receipt.logs.find(l => l.fragment?.name === "ProposalCreated").args.id;
+    await governance.connect(alice).vote(id, true);
+    await time.increase(VOTING_PERIOD + 1);
+    expect(await governance.state(id)).to.equal(2); // Queued (executionTime == 0)
+  });
+
+  it("state() returns Queued while timelock is ticking", async function () {
+    const { governance, treasury, alice, recipient } = await deployAll();
+    await treasury.connect(alice).deposit({ value: ETH_PER_TOKEN * 9n });
+    const tx = await governance.connect(alice).propose(recipient.address, 1n, "Timelock test");
+    const receipt = await tx.wait();
+    const id = receipt.logs.find(l => l.fragment?.name === "ProposalCreated").args.id;
+    await governance.connect(alice).vote(id, true);
+    await time.increase(VOTING_PERIOD + 1);
+    await governance.queue(id);
+    // Timelock not yet elapsed
+    expect(await governance.state(id)).to.equal(2); // Queued
+  });
+
+  it("state() returns Executed after execution", async function () {
+    const { governance, treasury, alice, recipient } = await deployAll();
+    await treasury.connect(alice).deposit({ value: ETH_PER_TOKEN * 9n });
+    const amount = ETH_PER_TOKEN;
+    const tx = await governance.connect(alice).propose(recipient.address, amount, "Exec state test");
+    const receipt = await tx.wait();
+    const id = receipt.logs.find(l => l.fragment?.name === "ProposalCreated").args.id;
+    await governance.connect(alice).vote(id, true);
+    await time.increase(VOTING_PERIOD + 1);
+    await governance.queue(id);
+    await time.increase(TIMELOCK_DELAY + 1);
+    await governance.execute(id);
+    expect(await governance.state(id)).to.equal(3); // Executed
+  });
+
+  it("queue() reverts while voting is still open", async function () {
+    const { governance, treasury, alice, recipient } = await deployAll();
+    await treasury.connect(alice).deposit({ value: ETH_PER_TOKEN * 9n });
+    const tx = await governance.connect(alice).propose(recipient.address, 1n, "Early queue");
+    const receipt = await tx.wait();
+    const id = receipt.logs.find(l => l.fragment?.name === "ProposalCreated").args.id;
+    await expect(governance.queue(id))
+      .to.be.revertedWithCustomError(governance, "VotingStillOpen");
+  });
+
+  it("queue() reverts when called a second time", async function () {
+    const { governance, treasury, alice, recipient } = await deployAll();
+    await treasury.connect(alice).deposit({ value: ETH_PER_TOKEN * 9n });
+    const tx = await governance.connect(alice).propose(recipient.address, 1n, "Double queue");
+    const receipt = await tx.wait();
+    const id = receipt.logs.find(l => l.fragment?.name === "ProposalCreated").args.id;
+    await governance.connect(alice).vote(id, true);
+    await time.increase(VOTING_PERIOD + 1);
+    await governance.queue(id);
+    await expect(governance.queue(id))
+      .to.be.revertedWith("Already queued");
+  });
+
+  it("execute() reverts when proposal has not been queued", async function () {
+    const { governance, treasury, alice, recipient } = await deployAll();
+    await treasury.connect(alice).deposit({ value: ETH_PER_TOKEN * 9n });
+    const tx = await governance.connect(alice).propose(recipient.address, 1n, "Not queued");
+    const receipt = await tx.wait();
+    const id = receipt.logs.find(l => l.fragment?.name === "ProposalCreated").args.id;
+    await governance.connect(alice).vote(id, true);
+    await time.increase(VOTING_PERIOD + 1);
+    // skip queue() — go straight to execute()
+    await expect(governance.execute(id))
+      .to.be.revertedWithCustomError(governance, "NotQueued");
+  });
+});

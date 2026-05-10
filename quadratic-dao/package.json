@@ -6,7 +6,10 @@
     "compile": "npx hardhat compile",
     "test": "npx hardhat test",
     "coverage": "npx hardhat coverage",
-    "deploy:sepolia": "npx hardhat run scripts/deploy.js --network sepolia"
+    "deploy:sepolia": "npx hardhat run scripts/deploy.js --network sepolia",
+    "test:fuzz": "C:\\Users\\1\\.foundry\\bin\\forge.exe test --match-path \"test/foundry/fuzz/*\" -v",
+    "test:invariant": "C:\\Users\\1\\.foundry\\bin\\forge.exe test --match-path \"test/foundry/invariant/*\" -v",
+    "test:all": "npx hardhat test && C:\\Users\\1\\.foundry\\bin\\forge.exe test"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",

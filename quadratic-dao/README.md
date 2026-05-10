@@ -133,16 +133,113 @@ npx vercel frontend/
 
 ## Testing
 
+The project has three layers of testing.
+
+### Prerequisites
+
+Install [Foundry](https://book.getfoundry.sh/getting-started/installation) for fuzz and invariant tests:
+
+```bash
+curl -L https://foundry.paradigm.xyz | bash
+foundryup
+```
+
+> **Windows users:** after running `foundryup`, open a new terminal before running any `forge` commands.
+
+---
+
+### Layer 1 — Unit tests (Hardhat)
+
+46 tests covering all contracts, error paths, and the full proposal lifecycle.
+
 ```bash
 npm test
 ```
 
-Tests cover:
-- GovernanceToken: mint/burn access control, soulbound transfers
-- Treasury: deposit, withdraw, access control on release
-- Governance: sqrt/quadratic voting power, propose validation, full lifecycle
-- **Failure cases:** double voting, unauthorized actions, timelock enforcement, execution window expiry
-- **Quadratic mechanism test:** proves 25 small holders beat 1 whale
+What is covered:
+- GovernanceToken: mint/burn access control, soulbound transfer blocking
+- Treasury: deposit math, withdraw, access guards on `initialize`/`setGovernance`/`release`
+- Governance: quadratic voting power (`sqrt`), propose validation, full lifecycle (propose → vote → queue → execute), all revert paths
+- **Quadratic mechanism:** proves 9 members with 4 tokens each (18 votes) beat 1 whale with 100 tokens (10 votes)
+
+---
+
+### Layer 2 — Coverage report (Hardhat)
+
+```bash
+npm run coverage
+```
+
+Generates an HTML report in `coverage/index.html`.
+
+Current results:
+
+| Contract | Statements | Branches | Functions | Lines |
+|---|---|---|---|---|
+| Governance.sol | 98.25% | 92% | 100% | 100% |
+| GovernanceToken.sol | 100% | 100% | 100% | 100% |
+| Treasury.sol | 100% | 85.7% | 100% | 100% |
+| **All files** | **98.82%** | **90.7%** | **100%** | **100%** |
+
+---
+
+### Layer 3 — Fuzz tests (Foundry)
+
+Foundry generates **1000 random inputs** per test and checks mathematical properties hold for all of them.
+
+```bash
+npm run test:fuzz
+```
+
+Properties proven across 1000 random inputs each:
+
+| Test | Property |
+|---|---|
+| `testFuzz_depositMintsCorrectTokens` | tokens always = `eth / 0.001` exactly |
+| `testFuzz_withdrawReturnsExactETH` | ETH returned always = `tokens × 0.001` exactly |
+| `testFuzz_roundtripDustLessThanOneToken` | deposit → full withdraw never loses more than 0.001 ETH |
+| `testFuzz_withdrawOnlyBurnsCallerTokens` | Alice withdrawing never changes Bob's balance |
+| `testFuzz_partialWithdraw` | partial withdrawals leave correct remainder |
+| `testFuzz_tooSmallDepositReverts` | any deposit below 0.001 ETH always reverts |
+| `testFuzz_withdrawMoreThanBalanceReverts` | withdrawing more than owned always reverts |
+| `testFuzz_sqrtIsFloorSquareRoot` | `result² ≤ x < (result+1)²` for any `uint128` |
+| `testFuzz_sqrtIsMonotone` | if `a ≤ b` then `sqrt(a) ≤ sqrt(b)` always |
+| `testFuzz_votingPowerNeverExceedsBalance` | `votingPower ≤ balance` always |
+| `testFuzz_nonHolderCannotPropose` | any address with 0 tokens always reverts on `propose` |
+| `testFuzz_noDoubleVote` | second vote always reverts regardless of `true`/`false` combination |
+| `testFuzz_distributionBeatsConcentration` | coalition always gets ≥ votes as single whale with same total tokens |
+| `testFuzz_voteAfterDeadlineReverts` | any delay past deadline always causes revert |
+| `testFuzz_voteAccumulatesCorrectly` | vote tallies always equal exactly `sqrt(balance)` |
+
+---
+
+### Layer 4 — Invariant tests (Foundry)
+
+Foundry calls contract functions in **random order** (200 sequences × 50 calls = 10,000 total) and checks that global rules never break regardless of the sequence.
+
+```bash
+npm run test:invariant
+```
+
+Invariants verified:
+
+| Invariant | Rule |
+|---|---|
+| `invariant_treasurySolvency` | `treasury.balance + released ≥ totalSupply × 0.001 ETH` at all times |
+| `invariant_supplyEqualsMintsMinusBurns` | `totalSupply == tokens minted − tokens burned` — no tokens appear from nowhere |
+| `invariant_executedFlagIsTerminal` | once `proposal.executed == true`, it stays `true` forever |
+| `invariant_hasVotedNeverFlips` | once `hasVoted[voter]` is `true`, it never returns to `false` |
+| `invariant_tokenNonTransferable` | `token.transfer()` always reverts between users under any state |
+| `invariant_voteCountsSane` | `forVotes` and `againstVotes` never reach implausibly large values |
+| `invariant_totalSupplyNonNegative` | supply never underflows |
+
+---
+
+### Run everything at once
+
+```bash
+npm run test:all
+```
 
 ---
 

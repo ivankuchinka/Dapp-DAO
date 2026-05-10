@@ -5,6 +5,10 @@ node_modules/
 artifacts/
 cache/
 
+# Foundry compiled output
+out/
+forge-cache/
+
 # Environment variables — NEVER commit your private key
 .env
 
