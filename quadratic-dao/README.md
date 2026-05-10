@@ -72,19 +72,54 @@ _Update this table after deploying with `npm run deploy:sepolia`._
 - Node.js ≥ 18
 - MetaMask browser extension
 - Sepolia testnet ETH ([faucet](https://sepoliafaucet.com))
+- Foundry — required for fuzz and invariant tests (see below)
 
-### Install & run
+### 1. Install Foundry
+
+Foundry is a separate toolchain for Solidity testing. Install it once on your machine:
+
+**Linux / macOS / Git Bash (Windows):**
+```bash
+curl -L https://foundry.paradigm.xyz | bash
+foundryup
+```
+
+**Windows (PowerShell):**
+```powershell
+(Invoke-WebRequest -Uri https://foundry.paradigm.xyz -UseBasicParsing).Content | bash
+```
+> After installation, **open a new terminal** so `forge` is available in your PATH.
+
+Verify it works:
+```bash
+forge --version
+```
+
+### 2. Clone and install dependencies
 
 ```bash
 git clone <your-repo-url>
 cd quadratic-dao
 npm install
+```
 
-# Run tests
+### 3. Run tests
+
+```bash
+# Hardhat unit tests (46 tests)
 npm test
 
-# Run coverage report
+# Coverage report — opens coverage/index.html
 npm run coverage
+
+# Foundry fuzz tests (15 tests × 1000 random inputs)
+npm run test:fuzz
+
+# Foundry invariant tests (7 invariants × 10 000 random call sequences)
+npm run test:invariant
+
+# Run everything at once
+npm run test:all
 
 # Compile contracts
 npm run compile
@@ -119,12 +154,66 @@ npm run compile
 
 ## Frontend
 
-Single `index.html` — no build step required. Uses:
-- **ethers.js v6** (CDN) for blockchain interaction
-- **MetaMask** for wallet connection
-- Shows pending / confirmed / failed transaction states via toast notifications
+No build step required — plain HTML, CSS, and JS files served directly in the browser.
 
-To deploy to Vercel:
+### File structure
+
+```
+frontend/
+├── index.html          ← HTML markup only (header, stats, forms, proposal list)
+├── config.js           ← contract addresses and ABIs for all three contracts
+├── css/
+│   └── styles.css      ← all styles: design tokens, layout, cards, buttons, badges, toast
+└── js/
+    ├── app.js          ← global state, wallet connection, stats refresh, auto-connect
+    ├── actions.js      ← all write transactions (deposit, withdraw, propose, vote, queue, execute)
+    └── proposals.js    ← proposal loading, card rendering, toast, time formatting
+```
+
+### How the pieces connect
+
+```
+index.html
+  │
+  ├── <link> css/styles.css         visual layer — no logic
+  │
+  ├── <script> ethers.js (CDN)      blockchain library
+  ├── <script> config.js            CONTRACT_ADDRESSES + ABIs
+  │
+  ├── <script> js/proposals.js      defines: loadProposals(), renderProposal(),
+  │                                          toast(), fmtTime(), escHtml()
+  ├── <script> js/actions.js        defines: doDeposit(), doWithdraw(), doPropose(),
+  │                                          doVote(), doQueue(), doExecute()
+  └── <script> js/app.js            defines: provider, signer, *Contract globals
+                                             initContracts(), refreshStats()
+                                             wallet connect listener + auto-connect
+```
+
+> Scripts are loaded in this order intentionally — `app.js` depends on globals defined in `proposals.js` and `actions.js`.
+
+### Responsibility of each file
+
+| File | What it does |
+|---|---|
+| `index.html` | Pure markup — no inline scripts or styles. Declares the DOM structure that JS reads and writes. |
+| `css/styles.css` | Design tokens (colours, radius, fonts), layout grid, all component styles (cards, buttons, badges, toast, vote bar). |
+| `config.js` | Single source of truth for deployed contract addresses and ABIs. Update this file after each new deployment. |
+| `js/app.js` | Holds `provider`, `signer`, `userAddress` and the three contract instances as module-level globals. Handles MetaMask connection, network check, and stats panel updates. |
+| `js/actions.js` | One function per blockchain action. Each function validates input, calls the contract, shows toast feedback, and refreshes UI on success. |
+| `js/proposals.js` | Fetches all proposals from chain and renders them as HTML cards. Also contains shared utilities: `toast()`, `fmtTime()`, `escHtml()`. |
+
+### Tech stack
+
+| Layer | Technology |
+|---|---|
+| Blockchain interaction | ethers.js v6 (loaded from CDN) |
+| Wallet | MetaMask (`window.ethereum`) |
+| Styling | Plain CSS with custom properties — no framework |
+| Fonts | Google Fonts: Syne (UI) + Space Mono (data/code) |
+| Build | None — open `index.html` directly in browser |
+
+### Deploy to Vercel
+
 ```bash
 npx vercel frontend/
 ```
